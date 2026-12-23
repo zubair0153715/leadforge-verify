@@ -1,0 +1,169 @@
+{
+  "lead_id": "CHEMBL5288495",
+  "target": "SGLT2 (SLC5A2)",
+  "uniprot": "P31639",
+  "reference": "dapagliflozin",
+  "date": "2026-12-23",
+  "stages": {
+    "1_docking": {
+      "status": "done (supplied LeadForge result)",
+      "lead_kcal_mol": -7.03,
+      "reference_kcal_mol": -4.84,
+      "delta": -2.19,
+      "note": "More negative = stronger predicted binding. Vina noise \u00b11-2 kcal/mol; a delta inside that band is not a proven win."
+    },
+    "2_structure_binding": {
+      "status": "blocked",
+      "alphafold3_note": "AlphaFold 3 weights are restricted (non-commercial, by request) \u2014 not used. Boltz-2 is MIT-licensed; Chai-1 web is free with sign-in.",
+      "inputs_generated": [
+        "boltz2_lead.yaml",
+        "boltz2_reference.yaml",
+        "chai1_lead.fasta",
+        "chai1_reference.fasta"
+      ],
+      "free_routes": [
+        "Browser (no login, ~3 runs/day): https://huggingface.co/spaces/Corollary-Labs/boltz-2-online",
+        "Colab T4 (Google sign-in): pip install boltz; boltz predict boltz2_lead.yaml --use_msa_server",
+        "Chai-1 web (email sign-in, structure only, no affinity): https://lab.chaidiscovery.com/"
+      ],
+      "api_attempt": "failed: HTTPError: HTTP Error 404: Not Found",
+      "reason": "Free Boltz-2 Space not reachable from this VM (browser-only / daily limit). Inputs generated; run via browser or Colab route above."
+    },
+    "3_admet_lead": {
+      "status": "done",
+      "method": "RDKit (local, deterministic)",
+      "mw": 412.86,
+      "logp_crippen": 3.28,
+      "tpsa": 69.92,
+      "hbd": 3,
+      "hba": 4,
+      "rotatable_bonds": 5,
+      "aromatic_rings": 2,
+      "fraction_csp3": 0.429,
+      "qed": 0.705,
+      "esol_logs_mol_l": -5.62,
+      "esol_class": "poorly soluble",
+      "lipinski_violations": 0,
+      "veber_ok": true,
+      "pains_alerts": [],
+      "brenk_alerts": [],
+      "gi_absorption_high_boiled_egg_approx": true,
+      "bbb_permeant_approx": true,
+      "not_computed": "CYP inhibition, hERG, Ames, clearance \u2014 need Vecura/SwissADME/pkCSM web run or lab data; not guessed here."
+    },
+    "3_admet_reference": {
+      "status": "done",
+      "method": "RDKit (local, deterministic)",
+      "mw": 408.88,
+      "logp_crippen": 1.84,
+      "tpsa": 99.38,
+      "hbd": 4,
+      "hba": 6,
+      "rotatable_bonds": 6,
+      "aromatic_rings": 2,
+      "fraction_csp3": 0.429,
+      "qed": 0.582,
+      "esol_logs_mol_l": -4.62,
+      "esol_class": "poorly soluble",
+      "lipinski_violations": 0,
+      "veber_ok": true,
+      "pains_alerts": [],
+      "brenk_alerts": [],
+      "gi_absorption_high_boiled_egg_approx": true,
+      "bbb_permeant_approx": false,
+      "not_computed": "CYP inhibition, hERG, Ames, clearance \u2014 need Vecura/SwissADME/pkCSM web run or lab data; not guessed here."
+    },
+    "4_cellgemma": {
+      "model": "google/cellgemma-e4b (Apache 2.0)",
+      "route": "https://huggingface.co/spaces/google/cellgemma (signed-in browser) or Colab T4 notebook",
+      "status": "blocked",
+      "reason": "HF Space API failed from VM: RemoteDisconnected: Remote end closed connection without response. Known state 2026-12-22: unauthenticated ZeroGPU quota exceeded; signed-in browser run works (A549 Panobinostat proof). Local run impossible: ~15.6 GB bf16 vs VM RAM.",
+      "limit": "Cell lines in Tahoe/K562 sets are cancer lines; for a kidney target like SGLT2 this is at best a stress/off-target signal, not efficacy. Triage only."
+    },
+    "5_medgemma": {
+      "status": "blocked",
+      "prompt_saved": "medgemma_prompt.txt",
+      "reason": "MedGemma weights are gated (HAI-DEF terms, HF login). No HF token in this environment, and the 4.69 GB mobile file download was never verified complete. Prompt generated; run it in AI Studio / HF after terms acceptance. No medical reasoning is fabricated here."
+    },
+    "6_virtual_patient": {
+      "status": "done (simulation)",
+      "dose_mg_assumed": 10.0,
+      "kd_from_docking_um": 11.0521,
+      "assumptions": [
+        "Kd from Vina score -7.03 kcal/mol via dG=RT ln Kd \u2014 crude, Vina \u00b11-2 kcal/mol means Kd off by ~5-25x.",
+        "Oral bioavailability F=0.7 assumed from BOILED-Egg GI flag, not measured.",
+        "Vd heuristic from logP (1.45 L/kg), clearance base 10.0 L/h placeholder \u2014 neither measured.",
+        "ka=1/h assumed. No protein binding, no active metabolites, no transporter effects.",
+        "Occupancy is a model fraction, NOT clinical effect. SGLT2 effect also depends on glucose load and kidney function."
+      ],
+      "scenarios": [
+        {
+          "name": "healthy adult",
+          "age": 40,
+          "weight_kg": 70,
+          "egfr": 90,
+          "liver": "normal",
+          "other_meds": "none",
+          "cl_factor": 1.0,
+          "vd_l": 101.7,
+          "cl_l_h_assumed": 10.0,
+          "t_half_h": 7.05,
+          "tmax_h": 2.57,
+          "cmax_um": 0.129,
+          "auc_um_h": 1.695,
+          "target_occupancy_at_cmax_pct": 1.16
+        },
+        {
+          "name": "elderly, reduced kidney",
+          "age": 72,
+          "weight_kg": 65,
+          "egfr": 35,
+          "liver": "normal",
+          "other_meds": "metformin",
+          "cl_factor": 0.55,
+          "vd_l": 94.4,
+          "cl_l_h_assumed": 5.5,
+          "t_half_h": 11.9,
+          "tmax_h": 3.02,
+          "cmax_um": 0.151,
+          "auc_um_h": 3.083,
+          "target_occupancy_at_cmax_pct": 1.34
+        },
+        {
+          "name": "liver impairment",
+          "age": 55,
+          "weight_kg": 80,
+          "egfr": 80,
+          "liver": "moderate impairment",
+          "other_meds": "none",
+          "cl_factor": 0.5,
+          "vd_l": 116.2,
+          "cl_l_h_assumed": 5.0,
+          "t_half_h": 16.11,
+          "tmax_h": 3.29,
+          "cmax_um": 0.127,
+          "auc_um_h": 3.391,
+          "target_occupancy_at_cmax_pct": 1.13
+        },
+        {
+          "name": "CYP inhibitor co-medication",
+          "age": 50,
+          "weight_kg": 70,
+          "egfr": 90,
+          "liver": "normal",
+          "other_meds": "strong CYP inhibitor (assumed)",
+          "cl_factor": 0.4,
+          "vd_l": 101.7,
+          "cl_l_h_assumed": 4.0,
+          "t_half_h": 17.62,
+          "tmax_h": 3.37,
+          "cmax_um": 0.146,
+          "auc_um_h": 4.239,
+          "target_occupancy_at_cmax_pct": 1.3
+        }
+      ],
+      "verdict": "Simulation for triage discussion only. Real PK/PD needs animal then human data."
+    }
+  },
+  "overall": "Triage only. Lab assay decides. No cure claim."
+}
